@@ -166,6 +166,12 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none}
 </section>
 
 <section class="view" id="creditcards">
+  <div class="grid4" style="margin-bottom:14px">
+    <div class="metric"><div class="label">Total Statements</div><div class="value" id="ccTotalStatements">RM0</div></div>
+    <div class="metric"><div class="label">Total Paid</div><div class="value good" id="ccTotalPaid">RM0</div></div>
+    <div class="metric"><div class="label">Total Unpaid</div><div class="value bad" id="ccTotalUnpaid">RM0</div></div>
+    <div class="metric"><div class="label">Statements</div><div class="value" id="ccStatementCount">0</div></div>
+  </div>
   <div class="card">
     <h2>Credit Card Statements</h2>
     <p class="sub">Add the statement only when it is available. Unpaid statements affect your forecast remaining; tapping Paid deducts it from your actual cash position.</p>
@@ -294,6 +300,13 @@ function renderCalendar(){
 }
 function renderCreditCards(){
  const rows=state.creditCards.filter(c=>monthKey(c.dueDate)===state.month).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+ const total=rows.reduce((s,c)=>s+c.amount,0);
+ const paid=rows.filter(c=>c.paid).reduce((s,c)=>s+c.amount,0);
+ const unpaid=total-paid;
+ $('#ccTotalStatements').textContent=fmt(total);
+ $('#ccTotalPaid').textContent=fmt(paid);
+ $('#ccTotalUnpaid').textContent=fmt(unpaid);
+ $('#ccStatementCount').textContent=rows.length;
  $('#creditCardRows').innerHTML=rows.map(c=>`<div class="cc-row">
    <div><b>💳 ${c.name}</b></div>
    <div>${fmt(c.amount)}</div>
